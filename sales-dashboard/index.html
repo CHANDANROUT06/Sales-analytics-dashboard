@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BusinessKPI &amp; Insights — Sales Analytics Dashboard</title>
+  <link rel="stylesheet" href="css/main.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+</head>
+<body>
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <i class="ti ti-chart-bar"></i><span>BusinessKPI</span>
+    </div>
+    <nav class="sidebar-nav">
+      <a href="../index.html" class="nav-item active"><i class="ti ti-layout-dashboard"></i> Overview</a>
+      <a href="pages/revenue.html" class="nav-item"><i class="ti ti-trending-up"></i> Revenue</a>
+      <a href="pages/funnel.html" class="nav-item"><i class="ti ti-funnel"></i> Sales Funnel</a>
+      <a href="pages/segments.html" class="nav-item"><i class="ti ti-layout-grid"></i> Segments</a>
+      <a href="pages/retention.html" class="nav-item"><i class="ti ti-refresh"></i> Retention</a>
+      <a href="pages/invest.html" class="nav-item"><i class="ti ti-coin"></i> Invest Intel</a>
+      <a href="pages/actions.html" class="nav-item"><i class="ti ti-bolt"></i> Actions</a>
+    </nav>
+    <div class="sidebar-footer"><span class="badge-live"><i class="ti ti-circle-filled"></i> Live data</span></div>
+  </aside>
+  <div class="main-wrap">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="menu-btn" onclick="document.getElementById('sidebar').classList.toggle('open')"><i class="ti ti-menu-2"></i></button>
+        <div>
+          <h1 class="page-title">Sales Analytics Dashboard</h1>
+          <p class="page-sub">Last updated: <span id="lastUpdated"></span></p>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <div class="period-tabs" id="periodTabs">
+          <button class="active" onclick="setPeriod('7d',this)">7 days</button>
+          <button onclick="setPeriod('30d',this)">30 days</button>
+          <button onclick="setPeriod('90d',this)">90 days</button>
+        </div>
+        <button class="icon-btn" title="Refresh" onclick="location.reload()"><i class="ti ti-refresh"></i></button>
+      </div>
+    </header>
+    <div class="content">
+      <div class="alert-banner" id="alertBanner">
+        <i class="ti ti-alert-triangle"></i>
+        <div class="ab-body">
+          <strong>Churn risk detected — 23 enterprise accounts idle 14+ days</strong>
+          <span>Estimated revenue at risk: $148K. Trigger CS follow-up immediately.</span>
+        </div>
+        <a href="pages/retention.html" class="ab-btn">View at-risk accounts →</a>
+        <button class="ab-close" onclick="document.getElementById('alertBanner').style.display='none'"><i class="ti ti-x"></i></button>
+      </div>
+      <section class="section">
+        <h2 class="section-label">Key Performance Indicators</h2>
+        <div class="kpi-grid" id="kpiGrid"></div>
+      </section>
+      <section class="section">
+        <div class="two-col">
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title"><i class="ti ti-trending-up"></i> Revenue vs Target</span>
+              <div id="revLegend" class="chart-legend"></div>
+            </div>
+            <div class="chart-wrap" style="height:220px"><canvas id="revenueChart" role="img" aria-label="Revenue vs target trend chart"></canvas></div>
+          </div>
+          <div class="card">
+            <div class="card-header"><span class="card-title"><i class="ti ti-chart-donut"></i> Revenue by Segment</span></div>
+            <div class="chart-wrap" style="height:220px"><canvas id="segmentDonut" role="img" aria-label="Revenue split by segment donut chart"></canvas></div>
+          </div>
+        </div>
+      </section>
+      <section class="section">
+        <div class="two-col">
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title"><i class="ti ti-funnel"></i> Sales Funnel</span>
+              <a href="pages/funnel.html" class="card-link">Full view →</a>
+            </div>
+            <div id="funnelViz"></div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title"><i class="ti ti-coin"></i> Where to Invest</span>
+              <a href="pages/invest.html" class="card-link">Full view →</a>
+            </div>
+            <div id="investViz"></div>
+          </div>
+        </div>
+      </section>
+      <section class="section">
+        <div class="two-col">
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title"><i class="ti ti-refresh"></i> Retention Health</span>
+              <a href="pages/retention.html" class="card-link">Full view →</a>
+            </div>
+            <div id="retentionViz"></div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title"><i class="ti ti-bolt"></i> Top Actions</span>
+              <a href="pages/actions.html" class="card-link">All actions →</a>
+            </div>
+            <ul class="action-list" id="topActionList"></ul>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+  <script src="js/data.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/dashboard.js"></script>
+</body>
+</html>

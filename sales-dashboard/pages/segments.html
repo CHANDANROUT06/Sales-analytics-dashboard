@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Segments — BusinessKPI</title>
+  <link rel="stylesheet" href="../css/main.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+</head>
+<body>
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo"><i class="ti ti-chart-bar"></i><span>BusinessKPI</span></div>
+    <nav class="sidebar-nav">
+      <a href="../index.html" class="nav-item"><i class="ti ti-layout-dashboard"></i> Overview</a>
+      <a href="revenue.html" class="nav-item"><i class="ti ti-trending-up"></i> Revenue</a>
+      <a href="funnel.html" class="nav-item"><i class="ti ti-funnel"></i> Sales Funnel</a>
+      <a href="segments.html" class="nav-item active"><i class="ti ti-layout-grid"></i> Segments</a>
+      <a href="retention.html" class="nav-item"><i class="ti ti-refresh"></i> Retention</a>
+      <a href="invest.html" class="nav-item"><i class="ti ti-coin"></i> Invest Intel</a>
+      <a href="actions.html" class="nav-item"><i class="ti ti-bolt"></i> Actions</a>
+    </nav>
+    <div class="sidebar-footer"><span class="badge-live"><i class="ti ti-circle-filled"></i> Live data</span></div>
+  </aside>
+  <div class="main-wrap">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="menu-btn" onclick="document.getElementById('sidebar').classList.toggle('open')"><i class="ti ti-menu-2"></i></button>
+        <div><h1 class="page-title">Segment Performance</h1><p class="page-sub">Revenue breakdown, deal metrics and strategic recommendations by segment</p></div>
+      </div>
+    </header>
+    <div class="content">
+      <div id="segmentCards" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-bottom:1.25rem;"></div>
+      <div class="two-col">
+        <div class="full-card">
+          <h3><i class="ti ti-chart-donut"></i> Revenue share by segment</h3>
+          <div class="chart-wrap" style="height:240px"><canvas id="donutChart" role="img" aria-label="Donut chart showing revenue by segment"></canvas></div>
+          <div id="donutLegend" style="display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;font-size:12px;"></div>
+        </div>
+        <div class="full-card">
+          <h3><i class="ti ti-table"></i> Segment comparison</h3>
+          <table style="width:100%;border-collapse:collapse;font-size:12.5px;">
+            <thead><tr style="border-bottom:1.5px solid #e0ded7;">
+              <th style="text-align:left;padding:7px 4px;color:#888780;font-weight:600">Segment</th>
+              <th style="text-align:right;padding:7px 4px;color:#888780;font-weight:600">Revenue</th>
+              <th style="text-align:right;padding:7px 4px;color:#888780;font-weight:600">Deals</th>
+              <th style="text-align:right;padding:7px 4px;color:#888780;font-weight:600">Avg size</th>
+              <th style="text-align:right;padding:7px 4px;color:#888780;font-weight:600">Growth</th>
+            </tr></thead>
+            <tbody id="segTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script src="../js/data.js"></script>
+  <script src="../js/charts.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const cards = document.getElementById('segmentCards');
+      cards.innerHTML = SEGMENTS.map(s => {
+        const deltaColor = s.up ? '#3B6D11' : '#993C1D';
+        return '<div class="card"><div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;"><div style="width:10px;height:10px;border-radius:2px;background:' + s.color + '"></div><span style="font-size:14px;font-weight:600;color:#1a1a18">' + s.label + '</span><span style="font-size:12px;font-weight:600;color:' + deltaColor + ';margin-left:auto">' + s.delta + '</span></div>' +
+          '<div style="font-size:24px;font-weight:700;color:#1a1a18;letter-spacing:-0.02em">' + s.revenue + '</div>' +
+          '<div style="font-size:12px;color:#888780;margin-top:4px">' + s.deals + ' deals · Avg ' + s.avg + '</div>' +
+          '<div style="font-size:12px;color:#5f5e5a;margin-top:10px;padding-top:8px;border-top:0.5px solid #f0ede8;line-height:1.4">' + s.trend + '</div></div>';
+      }).join('');
+
+      const donut = document.getElementById('donutChart');
+      new Chart(donut, {
+        type: 'doughnut',
+        data: { labels: SEGMENTS.map(s => s.label), datasets: [{ data: SEGMENTS.map(s => s.pct), backgroundColor: SEGMENTS.map(s => s.color), borderWidth: 2, borderColor: '#fff' }] },
+        options: { responsive: true, maintainAspectRatio: false, cutout: '60%', plugins: { legend: { display: false } } }
+      });
+      document.getElementById('donutLegend').innerHTML = SEGMENTS.map(s =>
+        '<span style="display:flex;align-items:center;gap:5px;"><span style="width:10px;height:10px;border-radius:2px;background:' + s.color + ';display:inline-block"></span>' + s.label + ' ' + s.pct + '%</span>'
+      ).join('');
+
+      document.getElementById('segTable').innerHTML = SEGMENTS.map(s => {
+        const color = s.up ? '#3B6D11' : '#993C1D';
+        return '<tr style="border-bottom:0.5px solid #f0ede8;">' +
+          '<td style="padding:7px 4px;font-weight:500"><span style="display:inline-block;width:8px;height:8px;border-radius:2px;background:' + s.color + ';margin-right:6px"></span>' + s.label + '</td>' +
+          '<td style="padding:7px 4px;text-align:right;font-weight:600">' + s.revenue + '</td>' +
+          '<td style="padding:7px 4px;text-align:right">' + s.deals + '</td>' +
+          '<td style="padding:7px 4px;text-align:right">' + s.avg + '</td>' +
+          '<td style="padding:7px 4px;text-align:right;font-weight:600;color:' + color + '">' + s.delta + '</td></tr>';
+      }).join('');
+    });
+  </script>
+</body>
+</html>

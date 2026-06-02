@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sales Funnel — BusinessKPI</title>
+  <link rel="stylesheet" href="../css/main.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css" />
+</head>
+<body>
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo"><i class="ti ti-chart-bar"></i><span>BusinessKPI</span></div>
+    <nav class="sidebar-nav">
+      <a href="../index.html" class="nav-item"><i class="ti ti-layout-dashboard"></i> Overview</a>
+      <a href="revenue.html" class="nav-item"><i class="ti ti-trending-up"></i> Revenue</a>
+      <a href="funnel.html" class="nav-item active"><i class="ti ti-funnel"></i> Sales Funnel</a>
+      <a href="segments.html" class="nav-item"><i class="ti ti-layout-grid"></i> Segments</a>
+      <a href="retention.html" class="nav-item"><i class="ti ti-refresh"></i> Retention</a>
+      <a href="invest.html" class="nav-item"><i class="ti ti-coin"></i> Invest Intel</a>
+      <a href="actions.html" class="nav-item"><i class="ti ti-bolt"></i> Actions</a>
+    </nav>
+    <div class="sidebar-footer"><span class="badge-live"><i class="ti ti-circle-filled"></i> Live data</span></div>
+  </aside>
+  <div class="main-wrap">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="menu-btn" onclick="document.getElementById('sidebar').classList.toggle('open')"><i class="ti ti-menu-2"></i></button>
+        <div><h1 class="page-title">Sales Funnel</h1><p class="page-sub">Stage-by-stage conversion rates with drop-off analysis and actions</p></div>
+      </div>
+    </header>
+    <div class="content">
+      <div class="three-col">
+        <div class="stat-block"><div class="stat-label">Total leads (30d)</div><div class="stat-val">1,840</div><div class="stat-sub">+12% vs prev period</div></div>
+        <div class="stat-block"><div class="stat-label">Overall conversion</div><div class="stat-val">3.0%</div><div class="stat-sub" style="color:#854F0B">Below 4% target</div></div>
+        <div class="stat-block"><div class="stat-label">Proposal close rate</div><div class="stat-val">38%</div><div class="stat-sub" style="color:#3B6D11">Above 35% avg</div></div>
+      </div>
+      <div class="full-card">
+        <h3><i class="ti ti-funnel"></i> Funnel Overview</h3>
+        <div id="funnelFull" style="max-width:600px"></div>
+      </div>
+      <div class="full-card">
+        <h3><i class="ti ti-alert-triangle"></i> Drop-off Analysis and Actions</h3>
+        <div id="dropoffAnalysis"></div>
+      </div>
+    </div>
+  </div>
+  <script src="../js/data.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const funnelEl = document.getElementById('funnelFull');
+      funnelEl.innerHTML = FUNNEL.map((f, i) => {
+        const prev = i > 0 ? FUNNEL[i-1].val : f.val;
+        const dropPct = i > 0 ? Math.round(((prev - f.val) / prev) * 100) : 0;
+        return '<div style="margin-bottom:16px;">' +
+          '<div style="display:flex;align-items:center;gap:10px;margin-bottom:5px;">' +
+          '<div style="flex:0 0 110px;font-size:13px;font-weight:600;color:#1a1a18">' + f.label + '</div>' +
+          '<div style="flex:1;height:22px;border-radius:4px;background:#f4f3ef;overflow:hidden;">' +
+          '<div style="height:100%;width:' + f.pct + '%;background:' + f.color + ';border-radius:4px;display:flex;align-items:center;padding-left:8px;">' +
+          '<span style="font-size:11px;color:#fff;font-weight:600">' + f.val.toLocaleString() + '</span></div></div>' +
+          '<div style="flex:0 0 36px;text-align:right;font-size:12px;color:#888780">' + f.pct + '%</div></div>' +
+          (i > 0 ? '<div style="margin-left:120px;font-size:12px;color:#993C1D;display:flex;align-items:center;gap:4px"><i class="ti ti-arrow-down-right"></i> ' + dropPct + '% drop from ' + FUNNEL[i-1].label + '</div>' : '') +
+          '</div>';
+      }).join('');
+
+      const dropoffEl = document.getElementById('dropoffAnalysis');
+      const insights = [
+        { stage: 'Lead → Qualified (67% drop)', priority: 'high', action: 'Tighten ICP definition. SDRs are qualifying too broadly — add firmographic scoring (company size, industry, tech stack) to cut noise by 30%.', icon: 'ti-filter' },
+        { stage: 'Qualified → Demo (51% drop)', priority: 'medium', action: 'Add automated email nurture sequence for qualified-but-not-booked leads. A 3-email sequence (value case → social proof → urgency) can lift demo bookings by 15-20%.', icon: 'ti-mail' },
+        { stage: 'Demo → Proposal (50% drop)', priority: 'high', action: 'Post-demo follow-up is too slow. Require AEs to send proposal within 24h of demo. Add proposal template library to reduce prep time.', icon: 'ti-clock' },
+        { stage: 'Proposal → Closed (62% drop)', priority: 'medium', action: 'This is actually above industry average (38% close). Focus instead on increasing proposal volume rather than close rate improvement.', icon: 'ti-check' }
+      ];
+      dropoffEl.innerHTML = insights.map(ins => {
+        const color = ins.priority === 'high' ? '#993C1D' : '#854F0B';
+        const bg = ins.priority === 'high' ? '#FAECE7' : '#FAEEDA';
+        return '<div style="display:flex;gap:12px;padding:14px 0;border-bottom:0.5px solid #f0ede8;">' +
+          '<i class="ti ' + ins.icon + '" style="font-size:18px;color:' + color + ';flex-shrink:0;margin-top:2px"></i>' +
+          '<div><div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">' +
+          '<span style="font-size:13px;font-weight:600;color:#1a1a18">' + ins.stage + '</span>' +
+          '<span style="font-size:10.5px;padding:2px 8px;border-radius:999px;background:' + bg + ';color:' + color + ';font-weight:600">' + ins.priority.charAt(0).toUpperCase() + ins.priority.slice(1) + '</span></div>' +
+          '<div style="font-size:13px;color:#5f5e5a;line-height:1.5">' + ins.action + '</div></div></div>';
+      }).join('');
+    });
+  </script>
+</body>
+</html>
